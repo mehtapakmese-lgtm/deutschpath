@@ -16,6 +16,8 @@ h1{font-size:24px;margin:2px 0 4px}h2{font-size:18px;margin:0 0 6px}.mu{color:va
 textarea,input{width:100%;padding:12px;border:2px solid var(--ln);border-radius:14px;background:var(--cd);color:var(--tx);font:inherit}textarea{min-height:120px}
 .g{color:var(--ok);font-weight:700}.r{color:var(--bad);font-weight:700}.back{background:none;border:0;color:var(--pr);font:inherit;font-weight:700;padding:6px 0}
 .tb{border-collapse:collapse;width:100%;margin:10px 0}.tb td,.tb th{border:1px solid var(--ln);padding:7px 9px;text-align:left}.tb th{background:var(--p2);color:var(--pr)}
+.igi{flex:none}.hop{animation:hop .6s ease 1}@keyframes hop{30%{transform:translateY(-10px)}60%{transform:translateY(0)}80%{transform:translateY(-4px)}}.bub{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:8px 12px;font-size:15px}.bub small{display:block;color:var(--mu)}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gr .opt{margin:0}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--cd);border-top:1px solid var(--ln);display:flex;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px)}nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;padding:6px}nav b{display:block;font-size:22px}nav .on{color:var(--pr);font-weight:700}
 </style></head><body><div id="app"></div><nav id="nav"></nav>
 <script src="kapitel.js"></script>
@@ -23,7 +25,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--cd);border-top:1px s
 const KI=DP_KIDX,KP=DP_KAP,$=i=>document.getElementById(i);
 const NODES=[['w','Kelimeler','🔤'],['g','Gramer','🧩'],['s','Cümleler','🧱'],['h','Dinle & Konuş','🎧'],['t','Kontrol','🏆']];
 const SKN={L:'🎧 Hören',S:'🗣️ Sprechen',R:'📖 Lesen',W:'✍️ Schreiben'};
-let S={xp:0,days:[],t:{d:'',xp:0},goal:50,done:{},sk:{}},tab='path',L=null,res=null;
+let S={xp:0,days:[],t:{d:'',xp:0},goal:50,done:{},sk:{},coin:0,own:{},eq:{},hp:{v:80,t:Date.now()}},tab='path',L=null,res=null,pm=null;
 try{Object.assign(S,JSON.parse(localStorage.getItem('dp4')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('dp4',JSON.stringify(S))}catch(e){}};
 const today=()=>new Date().toISOString().slice(0,10);
@@ -34,6 +36,16 @@ const sim=(a,b)=>{const u=norm(a),B=norm(b);if(!B.length)return 0;let h=0;B.forE
 function say(t,r){try{if(window.AndroidTTS){AndroidTTS.speak(t,r||.9);return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=r||.9;speechSynthesis.speak(u)}catch(e){}}
 function rec(cb){if(window.AndroidSTT){window.onSTT=(t)=>{window.onSTT=null;cb(t||null)};AndroidSTT.start();return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return cb(null);try{const r=new R();r.lang='de-DE';r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=()=>cb(null);r.start()}catch(e){cb(null)}}
 const streak=()=>{let n=0,d=new Date();if(!S.days.includes(today()))d.setDate(d.getDate()-1);while(S.days.includes(d.toISOString().slice(0,10))){n++;d.setDate(d.getDate()-1)}return n};
+const AV={mutze:'<path d="M30 42Q50 12 70 42Z" fill="#e5533d"/><rect x="28" y="40" width="44" height="7" rx="3" fill="#b83a28"/><circle cx="50" cy="17" r="5" fill="#fff" stroke="#b9bdd6" stroke-width="1.5"/>',krone:'<path d="M34 46L36 28L44 37L50 24L56 37L64 28L66 46Z" fill="#f5c542" stroke="#c99a1a" stroke-width="1.5"/>',brille:'<g fill="none" stroke="#2b1d12" stroke-width="2"><circle cx="40" cy="64" r="8"/><circle cx="60" cy="64" r="8"/><path d="M48 64h4"/></g>',schal:'<path d="M28 86Q50 98 72 86V93Q50 105 28 93Z" fill="#4b5cf0"/><rect x="62" y="90" width="9" height="10" rx="3" fill="#4b5cf0"/>'};
+const FOODS=[['apfel','🍎','Apfel','elma',10,25],['pilz','🍄','Pilz','mantar',15,35],['birne','🍐','Birne','armut',20,45],['kuchen','🍰','Kuchen','pasta',30,70]];
+const ACCS={mutze:['head','🧢','Mütze','bere',40],krone:['head','👑','Krone','taç',120],brille:['face','👓','Brille','gözlük',60],schal:['neck','🧣','Schal','atkı',50]};
+const hun=()=>Math.max(0,S.hp.v-(Date.now()-S.hp.t)/36e5*1.4);
+const igi=(m='norm',w=72,eq=S.eq)=>{const p=[];for(let i=0;i<=14;i++){const a=Math.PI*(.82+1.36*i/14),r=i%2?33:43;p.push((50+r*Math.cos(a)).toFixed(1)+','+(62+r*Math.sin(a)).toFixed(1))}
+ const k='#2b1d12',e=m=='sleep'?`<path d="M35 65h10M55 65h10" stroke="${k}" stroke-width="2.6" stroke-linecap="round"/>`:m=='happy'?`<path d="M36 64q4-6 8 0M56 64q4-6 8 0" stroke="${k}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:`<circle cx="40" cy="64" r="3.6" fill="${k}"/><circle cx="60" cy="64" r="3.6" fill="${k}"/><circle cx="41.2" cy="62.8" r="1.2" fill="#fff"/><circle cx="61.2" cy="62.8" r="1.2" fill="#fff"/>`,
+ br=m=='sad'?`<path d="M34 58l9-3M66 58l-9-3" stroke="${k}" stroke-width="2.2" stroke-linecap="round"/>`:'',mo=m=='sleep'?'M46 78q4 3 8 0':m=='happy'?'M43 77q7 8 14 0':m=='sad'?'M44 82q6-6 12 0':'M44 77q6 5 12 0';
+ return `<svg class="igi ${m=='happy'?'hop':''}" width="${w}" height="${w}" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${p.join(' ')}" fill="#7a4e2d"/><ellipse cx="50" cy="76" rx="34" ry="16" fill="#7a4e2d"/><circle cx="27" cy="50" r="8" fill="#e8c39a"/><circle cx="73" cy="50" r="8" fill="#e8c39a"/><ellipse cx="50" cy="70" rx="29" ry="24" fill="#f3d9b5"/>${e}${br}<ellipse cx="50" cy="72" rx="4.5" ry="3.3" fill="${k}"/><path d="${mo}" stroke="${k}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="33" cy="73" r="4" fill="#f4a3a3" opacity=".7"/><circle cx="67" cy="73" r="4" fill="#f4a3a3" opacity=".7"/>${Object.values(eq||{}).map(q=>AV[q]||'').join('')}${m=='sleep'?'<text x="76" y="30" font-size="16" fill="#7c5cff">z</text>':''}</svg>`};
+const bub=(m,de,tr,w)=>`<div class="row" style="align-items:flex-end;margin:12px 0">${igi(m,w||64)}<div class="bub"><b>${esc(de)}</b><small>${esc(tr)}</small></div></div>`;
+const OKM=[['Super!','Harika!'],['Genau!','Tam isabet!'],['Sehr gut!','Çok iyi!'],['Toll!','Muhteşem!']],NOM=[['Nicht schlimm!','Üzülme, öğreniyoruz.'],['Fast!','Neredeyse!'],['Noch mal!','Tekrar deneriz.']];
 const has=n=>!!KP[n],dn=(n,i)=>S.done[n+'-'+i];
 const chOpen=n=>has(n)&&(n==1||(dn(n-1,'t')||0)>=.7);
 const nodeOpen=(n,j)=>chOpen(n)&&(j==0||dn(n,NODES[j-1][0])!=null);
@@ -60,7 +72,8 @@ function build(n,id){
 /* ---- ekranlar ---- */
 function path(){
  const tx=S.t.d==today()?S.t.xp:0;
- let h=`<div class="row sp"><div><h1>DeutschPath</h1><div class="mu">🔥 ${streak()} gün · ⭐ ${S.xp} XP</div></div><div style="width:110px"><div class="mu" style="text-align:right">Hedef ${Math.min(tx,S.goal)}/${S.goal}</div><div class="bar"><i style="width:${Math.min(1,tx/S.goal)*100}%"></i></div></div></div>`;
+ let h=`<div class="row sp"><div><h1>DeutschPath</h1><div class="mu">🔥 ${streak()} gün · ⭐ ${S.xp} XP · 🌰 ${S.coin}</div></div><div style="width:110px"><div class="mu" style="text-align:right">Hedef ${Math.min(tx,S.goal)}/${S.goal}</div><div class="bar"><i style="width:${Math.min(1,tx/S.goal)*100}%"></i></div></div></div>`;
+ h+=S.xp&&hun()<25?bub('sad','Ich habe Hunger!','Karnım aç! Ders çözüp 🌰 kazan, Igi sekmesinden beni besle.'):S.xp?bub('norm',streak()>1?'Weiter so!':'Hallo, ich bin Igi!',streak()>1?'Böyle devam, '+streak()+' gündür buradasın!':'Seni bekliyordum, devam edelim.'):bub('happy','Hallo, ich bin Igi!','Seninle Almanca öğreneceğiz. Hadi başlayalım!',76);
  let soon='';
  KI.forEach(r=>{const n=r[0];
   if(!has(n)){soon+=`<div class="soon"><b>${n}</b><span>${esc(r[2])} · ${esc(r[3])} <i>(yakında)</i></span></div>`;return}
@@ -82,22 +95,30 @@ function lesson(){const it=L.Q[L.i],s=L.st,nd=NODES.find(x=>x[0]==L.id);let b=''
  if(it.y=='sh')b=`<p class="mu">Dinle, sonra yüksek sesle tekrar et</p><p class="de">${esc(it.t)}</p><button class="btn s" onclick="A('play',0)">🔊 Dinle</button>`+(s.fin?(s.heard?`<p>Duyulan: <i>${esc(s.heard)}</i></p><p class="${s.s>=.7?'g':'r'}">%${Math.round(s.s*100)}</p>`:'<p class="g">Kaydedildi 👍</p>'):s.nosr?`<p class="mu">Ses tanıma çalışmadı, kendin değerlendir:</p><div class="row"><button class="btn s" onclick="A('self',1)">👍 İyiydi</button><button class="btn s" onclick="A('self',.5)">🔁 Biraz</button></div>`:`<button class="btn" ${s.busy?'disabled':''} onclick="A('mic')">${s.busy?'Dinliyorum…':'🎤 Konuş'}</button>`);
  if(it.y=='order')b=`<p class="mu">Cümleyi doğru sıraya diz</p><div class="ans">${(s.a||[]).map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div><div>${it.w.map((w,i)=>`<button class="chip ${(s.used||[]).includes(i)?'u':''}" onclick="A('add',${i})">${esc(w)}</button>`).join('')}</div>`+(s.fin?`<p class="${s.s?'g':'r'}">${s.s?'Doğru! 🎉':'Doğrusu: '+esc(it.t)}</p>`:`<div class="row"><button class="btn s" onclick="A('clr')">Sıfırla</button><button class="btn" onclick="A('chk')">Kontrol</button></div>`);
  if(it.y=='fr')b=it.sp?`<p class="mu">Konuşma görevi</p><p class="de">${esc(it.q)}</p><label class="row"><input type="checkbox" id="sc" style="width:22px"> Yüksek sesle söyledim</label>`+(s.fin?'<p class="g">Aferin! 👍</p>':`<button class="btn" onclick="A('say')">Tamam</button>`):`<p class="mu">Yazma görevi</p><p class="de">${esc(it.q)}</p><textarea id="fx" placeholder="Almanca yaz…" ${s.fin?'disabled':''}>${esc(s.val||'')}</textarea>`+(s.fin?`<div class="cd">${s.chk.map(c=>`<div class="${c[0]?'g':'r'}">${c[0]?'✓':'✗'} ${esc(c[1])}</div>`).join('')}</div><p class="mu">Örnek: ${esc(it.ex||'')}</p>`:`<button class="btn" onclick="A('wr')">Değerlendir</button>`);
- return hd+`<div class="cd">${b}</div>${nx}`}
+ const fb=s.fin?(s.s>=.7?(m=>bub('happy',m[0],m[1],56))(OKM[L.i%OKM.length]):(m=>bub('sad',m[0],m[1],56))(NOM[L.i%NOM.length])):'';
+ return hd+`<div class="cd">${b}</div>${fb}${nx}`}
 function result(){const o=res,t=o.id=='t',pass=!t||o.avg>=.7,st=Math.max(1,Math.round(o.avg*3));
- return`<div class="cd ch" style="text-align:center"><div style="font-size:56px">${pass?'⭐'.repeat(st):'💪'}</div><h1>${t?(pass?'Kapitel tamamlandı! 🎉':'Biraz daha çalış'):o.avg>.8?'Sehr gut!':'Gut gemacht!'}</h1><div class="mu">%${Math.round(o.avg*100)} · +${o.xp} XP${o.redo?' · '+o.redo+' tekrar':''}</div>${t&&!pass?'<div class="mu">Geçmek için en az %70 gerekir.</div>':''}</div><button class="btn" onclick="A('tab','path')">${pass?'Yola devam →':'Yola dön'}</button>${pass?'':`<button class="btn s" onclick="A('go','${o.n}|t')">Tekrar dene</button>`}`}
-function render(){$('app').innerHTML=L?lesson():res?result():tab=='me'?me():path();
- $('nav').innerHTML=[['path','🧭','Yol'],['me','👤','Ben']].map(t=>`<button class="${t[0]==tab?'on':''}" onclick="A('tab','${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
+ return`<div class="cd ch" style="text-align:center"><div style="display:flex;justify-content:center">${igi(pass?'happy':'sad',110)}</div><div style="font-size:30px">${pass?'⭐'.repeat(st):'💪'}</div><h1>${t?(pass?'Kapitel tamamlandı! 🎉':'Biraz daha çalış'):o.avg>.8?'Sehr gut!':'Gut gemacht!'}</h1><div class="mu">%${Math.round(o.avg*100)} · +${o.xp} XP · +${o.c} 🌰${o.redo?' · '+o.redo+' tekrar':''}</div>${t&&!pass?'<div class="mu">Geçmek için en az %70 gerekir.</div>':''}</div><button class="btn" onclick="A('tab','path')">${pass?'Yola devam →':'Yola dön'}</button>${pass?'':`<button class="btn s" onclick="A('go','${o.n}|t')">Tekrar dene</button>`}`}
+function pet(){const h=hun(),m=h<=0?'sleep':h<25?'sad':h<60?'norm':'happy',MS={sleep:['Zzz… Hunger!','Uyuyakaldım, beni besle!'],sad:['Ich habe Hunger!','Karnım çok aç.'],norm:['Es geht mir gut.','İyiyim, biraz atıştırabilirim.'],happy:['Ich bin satt und glücklich!','Karnım tok, mutluyum!']},t=pm||MS[m];
+ return`<h1>Igi</h1><div class="mu">🌰 ${S.coin} meşe palamudu · her dersten kazanırsın</div><div style="display:flex;justify-content:center;margin:8px 0">${igi(m,150)}</div>${bub(m,t[0],t[1],48)}<div class="cd"><div class="row sp"><b>Tokluk</b><span class="mu">%${Math.round(h)}</span></div><div class="bar"><i style="width:${h}%;background:${h<25?'var(--bad)':'var(--ok)'}"></i></div><div class="mu" style="margin-top:6px">Zamanla azalır. Aç kalırsa uyur, ama hiçbir şey kaybolmaz.</div></div>
+<h2>Besle</h2><div class="gr">${FOODS.map(f=>`<button class="opt" style="text-align:center" ${S.coin<f[4]?'disabled':''} onclick="A('feed','${f[0]}')"><span style="font-size:28px">${f[1]}</span><br><b>${f[2]}</b><br><span class="mu">${f[3]} · ${f[4]} 🌰 · +${f[5]}</span></button>`).join('')}</div>
+<h2 style="margin-top:20px">Eşyalar</h2><div class="gr">${Object.entries(ACCS).map(([k,c])=>{const o=S.own[k];return`<button class="opt" style="text-align:center" ${!o&&S.coin<c[4]?'disabled':''} onclick="A('${o?'eq':'buy'}','${k}')"><span style="font-size:28px">${c[1]}</span><br><b>${c[2]}</b><br><span class="mu">${c[3]} · ${o?(S.eq[c[0]]==k?'Çıkar':'Tak'):c[4]+' 🌰'}</span></button>`}).join('')}</div>`}
+function render(){$('app').innerHTML=L?lesson():res?result():tab=='me'?me():tab=='pet'?pet():path();
+ $('nav').innerHTML=[['path','🧭','Yol'],['pet','🦔','Igi'],['me','👤','Ben']].map(t=>`<button class="${t[0]==tab?'on':''}" onclick="A('tab','${t[0]}')"><b>${t[1]}</b>${t[2]}</button>`).join('')}
 
 /* ---- etkileşim ---- */
 function grade(s){const it=L.Q[L.i],st=L.st;st.s=s;st.fin=1;const ok=s>=.7;if(it.k){const v=S.sk[it.k]=S.sk[it.k]||[0,0];v[1]++;if(ok)v[0]++}
  if(ok){if(!it.re)L.ok++}else{L.redo++;L.Q.push({...it,re:1})}render()}
-function finish(){const avg=L.ok/L.n0,xp=Math.round(10+20*avg),k=L.n+'-'+L.id;S.done[k]=Math.max(S.done[k]||0,avg);S.xp+=xp;if(S.t.d!=today())S.t={d:today(),xp:0};S.t.xp+=xp;if(!S.days.includes(today()))S.days.push(today());res={avg,xp,id:L.id,n:L.n,redo:L.redo};L=null;save()}
+function finish(){const avg=L.ok/L.n0,xp=Math.round(10+20*avg),k=L.n+'-'+L.id;S.done[k]=Math.max(S.done[k]||0,avg);S.xp+=xp;if(S.t.d!=today())S.t={d:today(),xp:0};S.t.xp+=xp;if(!S.days.includes(today()))S.days.push(today());const c=Math.round(5+10*avg)+(L.id=='t'&&avg>=.7?20:0);S.coin+=c;res={avg,xp,c,id:L.id,n:L.n,redo:L.redo};L=null;save()}
 function A(a,v){const it=L&&L.Q[L.i],st=L&&L.st;
- if(a=='tab'){tab=v;L=null;res=null}
+ if(a=='tab'){tab=v;L=null;res=null;pm=null}
  if(a=='go'){const[n,id]=v.split('|'),Q=build(+n,id);L={n:+n,id,Q,i:0,ok:0,redo:0,n0:Q.filter(x=>x.y!='info').length,st:{}};res=null}
  if(a=='quit')L=null;
+ if(a=='feed'){const f=FOODS.find(x=>x[0]==v);if(S.coin>=f[4]){S.coin-=f[4];S.hp={v:Math.min(100,hun()+f[5]),t:Date.now()};pm=['Lecker! '+f[2]+'!',f[3]+' çok güzeldi, teşekkürler!']}}
+ if(a=='buy'){const c=ACCS[v];if(S.coin>=c[4]&&!S.own[v]){S.coin-=c[4];S.own[v]=1;S.eq[c[0]]=v;pm=['Toll, '+c[2]+'!','Yakıştı mı?']}}
+ if(a=='eq'){const sl=ACCS[v][0];S.eq[sl]=S.eq[sl]==v?null:v}
  if(a=='goal')S.goal=+v;
- if(a=='reset'&&confirm('Tüm ilerleme silinsin mi?'))S={xp:0,days:[],t:{d:'',xp:0},goal:50,done:{},sk:{}};
+ if(a=='reset'&&confirm('Tüm ilerleme silinsin mi?'))S={xp:0,days:[],t:{d:'',xp:0},goal:50,done:{},sk:{},coin:0,own:{},eq:{},hp:{v:80,t:Date.now()}};
  if(a=='ok'||a=='next'){L.Q.length&&(L.i++,L.st={});if(L.i>=L.Q.length)finish()}
  if(a=='play')say(it.t,v?.55:.9);
  if(a=='pick'){st.pick=v;grade(v==it.a?1:0);return}
