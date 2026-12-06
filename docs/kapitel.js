@@ -94,7 +94,7 @@ window.DP_KAP={
    'Nesneler de aynı şekilde: der Tisch → er, die Lampe → sie, das Buch → es.',
    'Sie (büyük S) resmî "Siz" demektir ve her zaman büyük yazılır. sie (küçük s) ise "o (kadın)" ya da "onlar" demektir; hangisi olduğunu fiilden anlarsın.'],
   table:[['','Tekil','Çoğul'],['1. kişi','ich','wir'],['2. kişi','du','ihr'],['3. kişi','er / sie / es','sie'],['Resmî','Sie','Sie']]},
- words:[['ich','ben'],['du','sen'],['er','o (erkek)'],['sie','o (kadın)'],['es','o (cinsiyetsiz)'],['wir','biz'],['ihr','siz (arkadaşlar)'],['Sie','Siz (resmî)']],
+ words:[['ich','ben','1F64B'],['du','sen','1FAF5'],['er','o (erkek)','1F468'],['sie','o (kadın)','1F469'],['es','o (cinsiyetsiz)','1F476'],['wir','biz','1F46B'],['ihr','siz (arkadaşlar)','1F465'],['Sie','Siz (resmî)','1F935']],
  sents:[
   ['Ich heiße Mira.','Benim adım Mira.'],
   ['Du kommst aus der Türkei.','Sen Türkiye\'den geliyorsun.'],
@@ -131,7 +131,7 @@ window.DP_KAP={
    'Kök -t veya -d ile bitiyorsa du, er ve ihr\'de araya -e- girer: du arbeitest, er arbeitet.',
    'Kök -s, -ß veya -z ile bitiyorsa du formunda sadece -t gelir: du tanzt.'],
   table:[['','machen','arbeiten','tanzen'],['ich','mache','arbeite','tanze'],['du','machst','arbeitest','tanzt'],['er/sie/es','macht','arbeitet','tanzt'],['wir','machen','arbeiten','tanzen'],['ihr','macht','arbeitet','tanzt'],['sie/Sie','machen','arbeiten','tanzen']]},
- words:[['kommen','gelmek'],['wohnen','oturmak (ikamet etmek)'],['lernen','öğrenmek'],['machen','yapmak'],['spielen','oynamak'],['arbeiten','çalışmak'],['trinken','içmek'],['tanzen','dans etmek'],['kochen','pişirmek']],
+ words:[['kommen','gelmek','1F6B6'],['wohnen','oturmak (ikamet etmek)','1F3E0'],['lernen','öğrenmek','1F4DA'],['machen','yapmak','1F528'],['spielen','oynamak','26BD'],['arbeiten','çalışmak','1F4BC'],['trinken','içmek','2615'],['tanzen','dans etmek','1F483'],['kochen','pişirmek','1F373']],
  sents:[
   ['Ich komme aus der Türkei.','Ben Türkiye\'den geliyorum.'],
   ['Du wohnst in Berlin.','Sen Berlin\'de oturuyorsun.'],
